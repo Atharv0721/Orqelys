@@ -1,0 +1,47 @@
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+coverage/
+.vite/
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+
+# Authentication and private credentials
+backend/.internal-service.key
+**/serviceAccountKey.json
+**/service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Temporary files
+backend/services/agent/temp/
+*.tmp
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Internal development documentation
+HANDOVER.md
+IMPLEMENTATION_PLAN.md
+IMPLEMENTATION_PROGRESS.md
+
+# Local diagnostics
+orqelys-diagnostics.txt

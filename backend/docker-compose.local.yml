@@ -1,0 +1,74 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    env_file: gateway/.env
+    environment:
+      AUTH_SERVICE: http://auth:8001
+      CHAT_SERVICE: http://chat:8002
+      AGENT_SERVICE: http://agent:8003
+      BILLING_SERVICE: http://billing:8004
+      AUTOMATION_SERVICE: http://automation:8005
+      REDIS_URL: redis://redis:6379
+    volumes:
+      - ./.internal-service.key:/app/.internal-service.key:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on: [auth, chat, agent, billing, automation]
+
+  auth:
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    env_file: services/auth/.env
+    environment:
+      REDIS_URL: redis://redis:6379
+    volumes:
+      - ./.internal-service.key:/app/.internal-service.key:ro
+      - ./services/auth/serviceAccountKey.json:/app/services/auth/serviceAccountKey.json:ro
+    depends_on: [redis]
+
+  chat:
+    build:
+      context: .
+      dockerfile: services/chat/Dockerfile
+    env_file: services/chat/.env
+    volumes:
+      - ./.internal-service.key:/app/.internal-service.key:ro
+
+  agent:
+    build:
+      context: .
+      dockerfile: services/agent/Dockerfile
+    env_file: services/agent/.env
+    environment:
+      AUTH_SERVICE: http://auth:8001
+      CHAT_SERVICE: http://chat:8002
+      AUTOMATION_SERVICE: http://automation:8005
+      REDIS_URL: redis://redis:6379
+    volumes:
+      - ./.internal-service.key:/app/.internal-service.key:ro
+    depends_on: [redis, auth, chat]
+
+  billing:
+    build:
+      context: .
+      dockerfile: services/billing/Dockerfile
+    env_file: services/billing/.env
+    environment:
+      AUTH_SERVICE: http://auth:8001
+    volumes:
+      - ./.internal-service.key:/app/.internal-service.key:ro
+    depends_on: [auth]
+
+  automation:
+    environment:
+      AUTH_SERVICE: http://auth:8001
+      AGENT_SERVICE: http://agent:8003
+
+  automation-worker:
+    environment:
+      AUTH_SERVICE: http://auth:8001
+      AGENT_SERVICE: http://agent:8003
+    depends_on: [auth, agent, automation]

@@ -1,0 +1,26 @@
+import { Annotation } from "@langchain/langgraph";
+
+export const workflowState = Annotation.Root({
+  workflowId: Annotation(),
+  workflowType: Annotation(),
+  userId: Annotation(),
+  conversationId: Annotation(),
+  prompt: Annotation(),
+  params: Annotation(),
+  steps: Annotation(),
+  currentStepIndex: Annotation(),
+  stepOutputs: Annotation(),
+  searchResults: Annotation(),
+  images: Annotation(),
+  artifacts: Annotation(),
+  workflowFiles: Annotation(),
+  deferDownloads: Annotation(),
+  creditOperationId: Annotation(),
+  pendingApproval: Annotation(),
+  status: Annotation(),
+  error: Annotation(),
+  cancelled: Annotation(),
+  creditsCharged: Annotation(),
+  estimatedCredits: Annotation(),
+  aiResponse: Annotation(),
+});
