@@ -26,6 +26,7 @@ Use separate cloud MongoDB databases, Redis TCP TLS endpoints, Qdrant project an
 | Agent | MONGODB_URI, REDIS_URL, AUTH_SERVICE, CHAT_SERVICE, AUTOMATION_SERVICE | Agent data and internal service routing |
 | Agent AI | GROQ_API_KEY, GOOGLE_API_KEY, OPENROUTER_API_KEY, TAVILY_API_KEY, POLLINATIONS_API_KEY | Configured model, embedding, search and image providers |
 | Agent storage | QDRANT_URL, QDRANT_API_KEY, AWS_REGION, AWS_BUCKET_NAME, AWS_ACCESS_KEY_ID, AWS_SECRET_KEY | Vector and artifact storage |
+| Agent storage (optional) | AWS_SESSION_TOKEN | Required when access key and secret are temporary AWS credentials |
 | Billing | MONGODB_URI, AUTH_SERVICE, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET | Test order records, credit updates and payment verification |
 | Automation | MONGODB_URI, REDIS_URL, AUTH_SERVICE, AGENT_SERVICE, FRONTEND_URL, GATEWAY_URL, TOKEN_ENCRYPTION_KEY | Tasks, queue, billing and workflows, OAuth callback and stable token encryption |
 | Automation integrations | GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET | Required for their browser OAuth flows |

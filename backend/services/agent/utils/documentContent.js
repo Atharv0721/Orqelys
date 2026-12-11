@@ -1,3 +1,4 @@
+import { artifactDiagnostics } from "./artifactDiagnostics.js";
 import { z } from "zod";
 import { getModel } from "../config/llmModels.js";
 
@@ -39,8 +40,9 @@ export async function generateDocumentContent(kind, prompt) {
 }
 
 export function documentFailureDetails(stage, provider, error) {
+  if (stage === "upload" || stage === "sign") return artifactDiagnostics(stage, "S3", error);
   const status = Number(error?.status || error?.response?.status || error?.$metadata?.httpStatusCode) || undefined;
   const type = ["invalid_document_output", "provider_quota", "provider_unavailable"].includes(error?.code)
     ? error.code : error instanceof SyntaxError ? "syntax_error" : error instanceof TypeError ? "type_error" : "request_failed";
-  return { stage, provider: stage === "upload" || stage === "sign" ? "S3" : provider, type, status };
+  return { stage, provider, type, status };
 }

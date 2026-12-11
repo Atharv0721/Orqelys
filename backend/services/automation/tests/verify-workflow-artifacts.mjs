@@ -55,7 +55,7 @@ app.post("/deduct-credits", requireService, (req, res) => {
 const server = app.listen(0, "127.0.0.1");
 await once(server, "listening");
 const base = "http://127.0.0.1:" + server.address().port;
-if (liveDocuments) process.env.AWS_ENDPOINT_URL_S3 = base;
+process.env.AWS_ENDPOINT_URL_S3 = base;
 let githubFixtureToken = "";
 process.env.AUTH_SERVICE = base;
 process.env.AGENT_SERVICE = base;
@@ -876,6 +876,70 @@ try {
   }
   assert.equal((await CreditUser.findById(documentUser)).credits, 60);
   documentModel.invoke = originalDocumentInvoke;
+
+  if (!liveDocuments && !liveDriveSynthesis) {
+    const { visionAgent } = await import("../../agent/agents/vision.agent.js");
+    const { artifactDiagnostics } = await import("../../agent/utils/artifactDiagnostics.js");
+    app.get("/orq-fixture/:key", (req, res) => {
+      const bytes = objects.get(req.params.key);
+      if (!bytes || !req.query["X-Amz-Signature"]) return res.sendStatus(404);
+      res.send(bytes);
+    });
+    const savedGet = axios.get;
+    const savedInvoke = llm.invoke;
+    const agentAxios = (await import(new URL("../../agent/node_modules/axios/index.js", import.meta.url))).default;
+    const savedAgentGet = agentAxios.get;
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j1ZkAAAAASUVORK5CYII=", "base64");
+    let imageBody = png;
+    const imageGet = async (url, config) => {
+      assert.match(url, /^https:\/\/gen\.pollinations\.ai\/image\//);
+      assert.equal(config.headers.Authorization, "Bearer fixture-image");
+      return { data: imageBody };
+    };
+    axios.get = agentAxios.get = imageGet;
+    llm.invoke = async () => ({ content: [{ type: "text", text: "A fixture image" }] });
+    process.env.POLLINATIONS_API_KEY = "fixture-image";
+    const artifactUser = String((await CreditUser.create({ firebaseUid: "artifact-fixture", credits: 100 }))._id);
+    try {
+      for (const [kind, agent, extension] of [["pdf", pdfAgent, "pdf"], ["ppt", pptAgent, "pptx"], ["image", visionAgent, "png"]]) {
+        const state = { userId: artifactUser, prompt: "Fixture artifact", creditOperationId: "artifact:" + kind };
+        const before = (await CreditUser.findById(artifactUser)).credits;
+        failUpload = true;
+        const failed = await agent({ ...state, creditOperationId: state.creditOperationId + ":fail" });
+        assert.doesNotMatch(failed.aiResponse, /X-Amz-Signature/);
+        assert.equal((await CreditUser.findById(artifactUser)).credits, before);
+        failUpload = false;
+        const result = await agent(state);
+        const link = result.aiResponse.match(/\]\((https?:[^)]+)\)/)?.[1];
+        assert.ok(link);
+        assert.equal(new URL(link).origin, base);
+        assert.ok(new URL(link).pathname.endsWith("." + extension));
+        const response = await fetch(link);
+        assert.equal(response.status, 200);
+        const bytes = Buffer.from(await response.arrayBuffer());
+        if (kind === "pdf") assert.equal(bytes.subarray(0, 4).toString(), "%PDF");
+        if (kind === "ppt") assert.equal(bytes.subarray(0, 2).toString(), "PK");
+        if (kind === "image") assert.deepEqual(bytes, png);
+        assert.equal(charges.filter(charge => charge.operationId === state.creditOperationId).length, 1);
+      }
+      const balance = (await CreditUser.findById(artifactUser)).credits;
+      imageBody = Buffer.from("<html>provider error</html>");
+      await visionAgent({ userId: artifactUser, prompt: "Fixture invalid image", creditOperationId: "artifact:bad-image" });
+      assert.equal((await CreditUser.findById(artifactUser)).credits, balance);
+      const diagnostic = artifactDiagnostics("upload", "S3", {
+        name: "AccessDenied", Code: "AccessDenied", $metadata: { httpStatusCode: 403 }, message: "private-bucket-secret",
+      });
+      assert.equal(diagnostic.code, "AccessDenied");
+      assert.equal(diagnostic.status, 403);
+      assert.doesNotMatch(JSON.stringify(diagnostic), /private-bucket-secret/);
+      console.log("PDF, PPT and image fixture uploads, signed downloads, billing and diagnostic redaction passed.");
+    } finally {
+      failUpload = false;
+      axios.get = savedGet;
+      agentAxios.get = savedAgentGet;
+      llm.invoke = savedInvoke;
+    }
+  }
 
   if (liveDocuments) {
     const archive = agentRequire("jszip");
