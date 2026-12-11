@@ -245,6 +245,10 @@ export async function executeAutomationTaskAction(task, existingHistory = null) 
     throw new Error(`Unsupported target application: ${app}`);
   }
 
+  if (actionRequiresApproval(task) && !result?.externalActionId) {
+    throw new Error("The provider did not confirm execution");
+  }
+
   if (approval) {
     approval.status = "executed";
     approval.executedAt = new Date();
@@ -252,7 +256,7 @@ export async function executeAutomationTaskAction(task, existingHistory = null) 
   }
 
   return {
-    externalActionId: result?.externalActionId || `${app}-${action}-${Date.now()}`,
+    externalActionId: result?.externalActionId || "",
     output: result,
     creditAgent: "external_action",
     summary: `Executed ${app}.${action} successfully.`,

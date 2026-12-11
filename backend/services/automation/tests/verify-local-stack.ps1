@@ -83,7 +83,7 @@ $compose = @('compose','-p',$project,'-f',"$root/backend/docker-compose.yml",'-f
 try {
     docker @compose up -d --build
     if ($LASTEXITCODE) { throw 'Isolated stack startup failed' }
-    $probe = 'Promise.all(["localhost:8000","auth:8001","chat:8002","agent:8003","billing:8004","automation:8005"].map(async host => {const res=await fetch("http://"+host+"/",{headers:{"x-service-token":"smoke-fixture"},signal:AbortSignal.timeout(3000)}); if(!res.ok) throw Error(host+" "+res.status); })).catch(error=>{console.error(error.message);process.exitCode=1})'
+    $probe = 'Promise.all(["localhost:8000","auth:8001","chat:8002","agent:8003","billing:8004","automation:8005"].map(async host => {const res=await fetch("http://"+host+"/ready",{headers:{"x-service-token":"smoke-fixture"},signal:AbortSignal.timeout(3000)}); if(!res.ok) throw Error(host+" "+res.status); })).catch(error=>{console.error(error.message);process.exitCode=1})'
     for ($i = 0; $i -lt 30; $i++) {
         $probe | docker @compose exec -T gateway node
         if ($LASTEXITCODE -eq 0 -and (docker @compose ps --status running --services) -contains 'automation-worker') {
@@ -93,6 +93,24 @@ try {
             $signedIn = 'Promise.all(["/api/me","/api/chat/get-conversations","/api/automation/tasks"].map(async path => {const res=await fetch("http://localhost:8000"+path,{headers:{cookie:"session=smoke"},signal:AbortSignal.timeout(5000)});if(!res.ok) throw Error(path+" "+res.status);await res.json();})).catch(error=>{console.error(error.message);process.exitCode=1})'
             $signedIn | docker @compose exec -T gateway node
             if ($LASTEXITCODE) { throw 'Signed-in gateway routing check failed' }
+            $boundaries = @'
+const assert = require("node:assert/strict");
+const base = "http://localhost:8000";
+(async () => {
+  assert.equal((await fetch(base + "/api/warmup/session")).status, 200);
+  assert.equal((await fetch(base + "/api/automation/internal/tokens/fixture/github", { headers: { cookie: "session=smoke", "x-user-id": "forged" } })).status, 404);
+  assert.equal((await fetch(base + "/api/auth/login", { method: "POST", headers: { origin: "https://unexpected.invalid" } })).status, 403);
+  const data = new FormData();
+  data.append("prompt", "Read the upload");
+  data.append("conversationId", "000000000000000000000002");
+  data.append("agent", "auto");
+  data.append("file", new Blob([Buffer.alloc(2 * 1024 * 1024)], { type: "application/pdf" }), "fixture.pdf");
+  assert.equal((await fetch(base + "/api/agent/chat", { method: "POST", body: data, headers: { cookie: "session=smoke" } })).status, 404);
+  console.log("Gateway readiness, origin protection, internal route blocking and multipart streaming passed.");
+})().catch(error => { console.error(error); process.exitCode = 1; });
+'@
+            $boundaries | docker @compose exec -T gateway node
+            if ($LASTEXITCODE) { throw 'Gateway deployment boundary checks failed' }
             docker @compose ps --status running
             return
         }
@@ -101,7 +119,7 @@ try {
     docker @compose logs --tail 20
     throw 'One or more services did not respond'
 } finally {
-    docker @compose down --volumes --rmi local
+    docker @compose down
     Remove-Item -LiteralPath $override, $firebase
     Remove-Item -LiteralPath $fixture.FullName
 }

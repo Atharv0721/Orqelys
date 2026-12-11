@@ -6,7 +6,7 @@ import mongoose from "mongoose";
 import Task from "../models/automationTask.model.js";
 import History from "../models/executionHistory.model.js";
 import Notification from "../models/notification.model.js";
-import { enqueueTaskExecution, getAutomationQueue, closeAutomationQueue } from "../queue/automationQueue.js";
+import { enqueueTaskExecution, getAutomationQueue, closeAutomationQueue, reconcileSchedulesOnStartup } from "../queue/automationQueue.js";
 
 assert.match(process.env.MONGODB_URI || "", /^mongodb:\/\/127\.0\.0\.1:\d+\/orq_test$/);
 assert.match(process.env.REDIS_URL || "", /^redis:\/\/127\.0\.0\.1:\d+$/);
@@ -37,6 +37,13 @@ let worker;
 let parallelWorker;
 try {
   await mongoose.connect(process.env.MONGODB_URI);
+  const orphan = await Task.create({ userId: "fixture", title: "Interrupted fixture", taskType: "reminder", status: "Running" });
+  await Task.updateOne({ _id: orphan._id }, { $set: { updatedAt: new Date(0) } }, { timestamps: false });
+  const uncertain = await History.create({ userId: "fixture", taskId: orphan._id, status: "Running", dispatchStarted: true });
+  await reconcileSchedulesOnStartup({ cloud: true });
+  assert.equal((await Task.findById(orphan._id)).status, "Paused");
+  assert.equal((await History.findById(uncertain._id)).status, "Uncertain");
+  console.log("Cloud reconciliation paused an orphaned run without replaying dispatch.");
   await new Promise(resolve => auth.listen(0, "127.0.0.1", resolve));
   function startWorker() {
     return spawn(process.execPath, ["worker.js"], { env: {

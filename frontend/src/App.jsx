@@ -1,3 +1,4 @@
+import { warmService } from "./features/warmService";
 import { useEffect } from "react";
 import Home from "./pages/Home";
 import getCurrentUser from "./features/getCurrentUser";
@@ -9,6 +10,7 @@ function App() {
 
   useEffect(() => {
     const getUser = async () => {
+      await warmService("session");
       const data = await getCurrentUser();
       dispatch(setUserdata(data));
     };

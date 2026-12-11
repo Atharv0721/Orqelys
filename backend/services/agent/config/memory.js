@@ -1,7 +1,7 @@
 import redis from "../../../shared/redis/redis.js"
 import { getMessages } from "../utils/getMessages.js"
 export const getMemory=async (conversationId,userId)=>{
-    const key=`messages-${conversationId}`
+    const key=`messages:${encodeURIComponent(userId)}:${encodeURIComponent(conversationId)}`
     const cached=await redis.get(key)
     if(cached){
         return JSON.parse(cached)
@@ -13,8 +13,8 @@ export const getMemory=async (conversationId,userId)=>{
     return messages
 }
 
-export const addMessage=async (conversationId,role,content)=>{
-     const key=`messages-${conversationId}`
+export const addMessage=async (conversationId,userId,role,content)=>{
+     const key=`messages:${encodeURIComponent(userId)}:${encodeURIComponent(conversationId)}`
      const rawMessages=await redis.get(key)
      const messages=rawMessages?JSON.parse(rawMessages):[]
      messages.push({
@@ -25,6 +25,6 @@ export const addMessage=async (conversationId,role,content)=>{
         messages.shift()
      }
 
-     await redis.set(key,JSON.stringify(messages))
+     await redis.set(key,JSON.stringify(messages),"EX",24*60*60)
 }
 

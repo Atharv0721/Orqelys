@@ -1,3 +1,5 @@
+import ServiceStatus from "../components/ServiceStatus";
+import { warmupEnabled } from "../features/warmService";
 import { useState } from "react";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "../../utils/firebase";
@@ -46,7 +48,7 @@ function Home() {
       const { data } = await api.post("/api/auth/login", { token });
       dispatch(setUserdata(data));
     } catch (error) {
-      console.log(error);
+      console.warn("Sign-in request failed", { status: error.response?.status });
     }
   };
 
@@ -66,6 +68,7 @@ function Home() {
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <Nav activeView={activeView} />
+        {warmupEnabled && userData && <ServiceStatus key={showBilling ? "billing" : activeView} feature={showBilling ? "billing" : ["automations", "connections", "scheduled"].includes(activeView) ? "automation" : activeView === "chats" ? "chat" : "session"} />}
 
         {activeView === "chats" && (
           <div className="flex-1 flex min-h-0 overflow-hidden">
@@ -92,6 +95,7 @@ function Home() {
               <ThemeToggle />
             </div>
             <div className="flex flex-col items-center text-center gap-3 pt-1">
+              {warmupEnabled && <ServiceStatus feature="session" />}
               <OrqelysLogo size={52} />
               <div className="flex flex-col gap-1">
                 <h2 className="text-[20px] font-semibold text-[var(--orq-text)] tracking-tight">

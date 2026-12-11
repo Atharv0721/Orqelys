@@ -1,6 +1,10 @@
-import { cert, initializeApp } from "firebase-admin/app";
-import serviceAccount from "../serviceAccountKey.json"  with {type:"json"};
+import { readFileSync } from "node:fs";
+import { applicationDefault, cert, initializeApp } from "firebase-admin/app";
 
-export const app=initializeApp({
-  credential: cert(serviceAccount)
-});
+const useApplicationDefault = process.env.NODE_ENV === "production" ||
+  Boolean(process.env.GOOGLE_APPLICATION_CREDENTIALS);
+const credential = useApplicationDefault
+  ? applicationDefault()
+  : cert(JSON.parse(readFileSync(new URL("../serviceAccountKey.json", import.meta.url), "utf8")));
+
+export const app = initializeApp({ credential });

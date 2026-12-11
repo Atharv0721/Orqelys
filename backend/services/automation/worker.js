@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -192,41 +193,49 @@ async function processJob(job) {
   }
 }
 
-async function startWorker() {
-  await connectDb();
-  const reconciliation = await reconcileSchedulesOnStartup();
-  console.log("Automation startup reconciliation:", reconciliation);
-
-  const workerConnection = createBullConnection();
-  const worker = new Worker(AUTOMATION_QUEUE_NAME, processJob, {
-    connection: workerConnection,
-    prefix: QUEUE_PREFIX,
-    concurrency: 5,
-  });
-
-  worker.on("completed", (job) => {
-    console.log(`[Worker] Job ${job.id} completed.`);
-  });
-
-  worker.on("failed", (job, err) => {
-    console.error(`[Worker] Job ${job?.id} failed:`, err?.message || err);
-  });
-
-  const shutdown = async (signal) => {
-    console.log(`[Worker] Received ${signal}, shutting down gracefully...`);
-    await worker.close();
-    await workerConnection.quit();
-    await closeAutomationQueue();
-    await mongoose.disconnect();
-    process.exit(0);
+export async function startWorker({ concurrency = 5, connect = true } = {}) {
+  if (connect) await connectDb();
+  const workerConnection = createBullConnection({ worker: true });
+  let worker;
+  try {
+    const reconciliation = await reconcileSchedulesOnStartup({ cloud: !connect });
+    console.log("Automation startup reconciliation", reconciliation);
+    worker = new Worker(AUTOMATION_QUEUE_NAME, processJob, {
+      connection: workerConnection, prefix: QUEUE_PREFIX, concurrency,
+    });
+    worker.on("error", () => console.warn("Automation worker connection unavailable"));
+    worker.on("failed", job => console.warn("Automation job attempt failed", { jobId: job?.id }));
+    await worker.waitUntilReady();
+  } catch (error) {
+    await worker?.close(true);
+    workerConnection.disconnect();
+    throw error;
+  }
+  return {
+    ready: () => worker.isRunning() && workerConnection.status === "ready",
+    async stop() {
+      await worker.close();
+      workerConnection.disconnect();
+    },
   };
-
-  process.on("SIGINT", () => shutdown("SIGINT"));
-  process.on("SIGTERM", () => shutdown("SIGTERM"));
-  console.log("Orqelys BullMQ automation worker running.");
 }
 
-startWorker().catch((err) => {
-  console.error("Failed to start automation worker:", err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    const worker = await startWorker();
+    const shutdown = async () => {
+      const deadline = setTimeout(() => process.exit(1), 25000);
+      try {
+        await worker.stop();
+        await closeAutomationQueue();
+        await mongoose.disconnect();
+        process.exitCode = 0;
+      } finally { clearTimeout(deadline); }
+    };
+    process.once("SIGINT", shutdown);
+    process.once("SIGTERM", shutdown);
+  } catch {
+    console.error("Failed to start automation worker");
+    process.exit(1);
+  }
+}

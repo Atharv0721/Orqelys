@@ -16,7 +16,9 @@ export const getCollectionName = (userId, conversationId) => {
         throw new Error("Missing user or conversation ID");
     }
 
-    return `pdf-${userId}-${conversationId}`;
+    const prefix = process.env.QDRANT_COLLECTION_PREFIX?.trim();
+    const name = `pdf-${userId}-${conversationId}`;
+    return prefix ? `${prefix}-${name}` : name;
 };
 
 export const vectorStore = async (docs, collectionName) => {

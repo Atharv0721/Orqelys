@@ -16,13 +16,17 @@ function NotificationBell() {
     let active = true;
     let seen;
     let pending = false;
+    let failures = 0;
+    let retryAt = 0;
     const poll = () => {
-      if (pending || !active) return;
+      if (pending || !active || Date.now() < retryAt) return;
       pending = true;
       automationApi
         .listNotifications()
         .then((data) => {
           if (!active) return;
+          failures = 0;
+          retryAt = 0;
           const items = data.notifications || [];
           if (seen && typeof Notification !== "undefined" && Notification.permission === "granted") {
             for (const item of items.filter(n => n.type === "reminder" && !n.read && !seen.has(n._id))) {
@@ -33,7 +37,7 @@ function NotificationBell() {
           setNotifications(items);
           setUnreadCount(data.unreadCount || 0);
         })
-        .catch(() => {})
+        .catch(() => { retryAt = Date.now() + Math.min(300000, 15000 * 2 ** ++failures); })
         .finally(() => { pending = false; });
     };
     const refreshVisible = () => { if (!document.hidden) poll(); };

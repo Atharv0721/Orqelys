@@ -12,6 +12,7 @@ function getEncryptionKey() {
     }
     return crypto.createHash("sha256").update(raw).digest();
   }
+  if (process.env.NODE_ENV === "production") throw new Error("Token encryption is unconfigured");
   if (!warnedEphemeral) {
     warnedEphemeral = true;
     console.warn(

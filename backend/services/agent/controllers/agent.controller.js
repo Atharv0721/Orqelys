@@ -1,3 +1,4 @@
+import { rm } from "node:fs/promises";
 import { serviceHeaders } from "../../../shared/serviceIdentity.js";
 import axios from "axios"
 import { graph } from "../graph/graph.js"
@@ -33,8 +34,8 @@ export const agent=async (req,res,next) => {
                result.aiResponse = result.workflowRun.error
            }
        }
-       await addMessage(conversationId,"user",prompt)
-        await addMessage(conversationId,"assistant",result.aiResponse)
+       await addMessage(conversationId,userId,"user",prompt)
+        await addMessage(conversationId,userId,"assistant",result.aiResponse)
         await axios.post(`${process.env.CHAT_SERVICE}/save-message`,{
             conversationId,role:"assistant",content:result?.aiResponse,images:result?.images,artifacts:result?.artifacts, workflowRun:result.workflowRun, toolExecutions:result.toolExecutions
         }, {headers:serviceHeaders(userId)})
@@ -49,5 +50,7 @@ export const agent=async (req,res,next) => {
        
     } catch (error) {
        next(error)
+    } finally {
+       if (req.file?.path) await rm(req.file.path, { force: true }).catch(() => console.warn("Temporary upload cleanup failed"));
     }
 }

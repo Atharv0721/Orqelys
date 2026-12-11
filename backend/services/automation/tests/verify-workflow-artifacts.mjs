@@ -195,7 +195,12 @@ try {
   const agentRequire = createRequire(new URL("../../agent/package.json", import.meta.url));
   const { AIMessage } = await import(pathToFileURL(agentRequire.resolve("@langchain/core/messages")).href);
   const { toolAgent } = await import("../../agent/agents/tool.agent.js");
-  await redis.set("messages-fixture-conversation", "[]");
+  const { addMessage, getMemory } = await import("../../agent/config/memory.js");
+  await addMessage("shared-fixture-conversation", "cache-owner", "user", "Owner only");
+  assert.deepEqual(await getMemory("shared-fixture-conversation", "cache-owner"), [{ role: "user", content: "Owner only" }]);
+  assert.deepEqual(await getMemory("shared-fixture-conversation", "cache-other"), []);
+  console.log("Chat cache isolated by user and conversation.");
+
   let modelCalls = 0;
   const toolsModel = await getModel("tools");
   const geminiFixture = await getModel("imageAnalyzer");
@@ -799,7 +804,7 @@ try {
     for (const [prompt, toolName, fields] of multiTurn) {
       const followupUser = String((await CreditUser.create({ firebaseUid: "automation-followup-" + toolName, credits: 5 }))._id);
       const state = { userId: followupUser, conversationId: "followup:" + toolName };
-      await redis.set("messages-" + state.conversationId, "[]");
+
       let turn = 0;
       groqFixture = ({ body }, res) => {
         assert.ok(body.tools.some(tool => tool.function.name === toolName));

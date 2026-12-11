@@ -89,9 +89,12 @@ function ChatInput() {
     }
   };
 
+  const submissionPending = useRef(false);
   const handleSendMessage = async () => {
-    if ((!value.trim() && !selectedFile) || isLoading) return;
+    if ((!value.trim() && !selectedFile) || isLoading || submissionPending.current) return;
+    submissionPending.current = true;
     dispatch(setIsLoading(true));
+    try {
     let conversation = selectedConversation;
     if (!conversation) {
       dispatch(setMessages([]));
@@ -123,12 +126,13 @@ function ChatInput() {
     }
 
     dispatch(addMessage({ role: "user", content: value.trim() }));
-    setValue("");
     const data = await sendMessage(formData);
     const currentUser = await getCurrentUser();
     if (currentUser) dispatch(setUserdata(currentUser));
-    dispatch(setIsLoading(false));
-    setSelectedFile(null);
+    if (!data?.transportFailed) {
+      setValue("");
+      setSelectedFile(null);
+    }
     dispatch(setArtifacts(data?.artifacts || []));
     dispatch(
       addMessage({
@@ -139,6 +143,12 @@ function ChatInput() {
         workflowRun: data?.workflowRun,
       })
     );
+    } catch {
+      dispatch(addMessage({ role: "assistant", content: "The request could not be confirmed. Your draft is still available." }));
+    } finally {
+      submissionPending.current = false;
+      dispatch(setIsLoading(false));
+    }
   };
 
   const agents = [
