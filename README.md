@@ -17,6 +17,8 @@ connected experiences and autonomous digital workflows.
 ![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Orqelys-7C3AED?style=for-the-badge&logo=vercel&logoColor=white)](https://orqelys.vercel.app/)
+
 ![Agentic AI](https://img.shields.io/badge/Agentic_AI-7C3AED?style=flat-square)
 ![MCP](https://img.shields.io/badge/Model_Context_Protocol-000000?style=flat-square)
 ![RAG](https://img.shields.io/badge/RAG-2563EB?style=flat-square)
@@ -25,6 +27,12 @@ connected experiences and autonomous digital workflows.
 </div>
 
 ---
+
+## Live Demo
+
+**[Open the Orqelys live demo](https://orqelys.vercel.app/)**
+
+Select **Continue with Google** to sign in and open the workspace. Start with a chat, then explore the AI agents and workflow dashboard.
 
 ## Overview
 
@@ -190,13 +198,35 @@ flowchart TD
 | Web Research | Tavily |
 | Image Generation | Pollinations AI |
 | Database | MongoDB Atlas |
-| Vector Database | Qdrant |
-| Automation | Redis, BullMQ |
+| Vector Database | Qdrant Cloud |
+| Cache & Queues | Redis (local), Upstash Redis (cloud), BullMQ |
+| Cloud Hosting | Vercel (frontend), Render (backend microservices) |
 | Authentication | Firebase Authentication, OAuth 2.0 |
 | Cloud Storage | AWS S3 |
 | Payments | Razorpay |
 | Infrastructure | Docker, Docker Compose |
 | Architecture | Microservices, API Gateway, Asynchronous Job Processing |
+
+## Cloud Deployment
+
+The React frontend runs on **Vercel** and routes same-origin API requests to the **Render** gateway, which forwards them to the backend microservices.
+
+| Infrastructure | Role |
+|---|---|
+| MongoDB Atlas | Stores conversations, account records and automation history. |
+| Upstash Redis and BullMQ | Redis supports cloud sessions, caching and job queues. BullMQ handles background jobs and schedules. |
+| Qdrant Cloud | Stores and retrieves document embeddings for PDF analysis. |
+| AWS S3 | Stores generated artifacts and serves downloads through signed links. |
+| Firebase Authentication | Powers Google Sign-In for the Orqelys workspace. |
+
+The project supports local execution with **Docker Compose** and live cloud execution using environment-specific service URLs, credentials and storage settings. Backend services expose `/health` and `/ready` checks. The frontend supports selective warm-up and retry during cloud cold starts. See the [deployment guide](docs/deployment.md) for setup and verification details.
+
+### Deployment Limitations
+
+- Free-tier services can take time to wake, which may also delay scheduled automations while the backend is inactive.
+- Google application integrations require OAuth test-user authorization.
+- Razorpay operates in test mode.
+- External AI features depend on provider availability and quotas.
 
 ## Security & Reliability
 
@@ -300,9 +330,9 @@ docker compose -f backend/docker-compose.yml -f backend/docker-compose.local.yml
 
 ## Project Status
 
-Orqelys is a functional full-stack AI engineering project under active development.
+Orqelys is a functional, live-deployed **Agentic AI and Autonomous Workflow Automation Platform** under active development. It runs locally with Docker Compose and is available as a [live cloud demo](https://orqelys.vercel.app/).
 
-Core AI capabilities, external integrations, workflow automation and local containerized execution have been implemented and tested. External service availability depends on configured credentials, provider quotas and authorization requirements.
+Functional testing has covered the local stack, core AI workflows, and connected integrations using isolated fixtures where appropriate.
 
 ## Developer
 
