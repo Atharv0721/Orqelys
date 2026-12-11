@@ -1,3 +1,4 @@
+import { TelegramRequestError } from "./integrations/telegram.adapter.js";
 import { pathToFileURL } from "node:url";
 import dotenv from "dotenv";
 dotenv.config();
@@ -153,10 +154,17 @@ async function processJob(job) {
 
     return result;
   } catch (error) {
+    const telegramFailure = error instanceof TelegramRequestError;
+    if (telegramFailure && error.delivery === "not_sent" && history.dispatchStarted && !history.externalActionId) {
+      const cleared = await ExecutionHistory.updateOne({
+        _id: history._id, attemptNumber: history.attemptNumber, status: "Running", dispatchStarted: true, externalActionId: "",
+      }, { $set: { dispatchStarted: false } });
+      if (cleared.modifiedCount) history.dispatchStarted = false;
+    }
     const errMsg =
       error?.response?.data?.message || error?.message || "Execution failed";
     const uncertain = history.dispatchStarted && !history.externalActionId;
-    const finalAttempt = error instanceof UnrecoverableError || job.attemptsMade + 1 >= (job.opts?.attempts || 3);
+    const finalAttempt = telegramFailure || error instanceof UnrecoverableError || job.attemptsMade + 1 >= (job.opts?.attempts || 3);
     const hint = uncertain ? "Reconcile the provider outcome before any further execution." : computeRecoveryHint(errMsg);
 
     history.status = uncertain ? "Uncertain" : "Failed";
@@ -187,6 +195,7 @@ async function processJob(job) {
     }
 
     if (uncertain) throw new UnrecoverableError(hint);
+    if (telegramFailure) throw new UnrecoverableError(errMsg);
     throw error;
   } finally {
     if (!history.externalActionId && !history.dispatchStarted) await credit?.release();

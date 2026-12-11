@@ -1,4 +1,4 @@
-param([switch]$WorkflowArtifacts, [switch]$CreditConcurrency, [switch]$LiveCalendar, [switch]$LiveDocuments, [switch]$LiveDriveSynthesis)
+param([switch]$WorkflowArtifacts, [switch]$CreditConcurrency, [switch]$LiveCalendar, [switch]$LiveDocuments, [switch]$LiveDriveSynthesis, [switch]$Telegram)
 $ErrorActionPreference = 'Stop'
 $suffix = [guid]::NewGuid().ToString('N')
 $mongoName = "orq-test-mongo-$suffix"
@@ -23,6 +23,8 @@ try {
     $env:ORQ_DISPOSABLE_TEST = 'yes'
     if ($CreditConcurrency) {
         node ../auth/tests/verify-credit-concurrency.mjs
+    } elseif ($Telegram) {
+        node tests/verify-telegram.mjs
     } elseif ($LiveDocuments) {
         node tests/verify-workflow-artifacts.mjs --live-documents
     } elseif ($LiveCalendar) {

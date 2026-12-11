@@ -48,6 +48,16 @@ Use existing Automation workflows for background jobs. Measure image generation,
 
 A future external scheduler can deliver signed, replay-protected due-task notifications using task revision and a bounded retry window. A receiver would verify signature, approval, revision and state, then enqueue via BullMQ using the same deterministic job identity. Cancel or supersede the wake message when a task changes. Check provider limits and Render idle rules before enabling it. The scheduler is not implemented. Render Free does not guarantee exact-time execution, and there is no keep-alive traffic in this design.
 
+## Telegram connectivity diagnosis
+
+A saved Telegram connection means Automation previously obtained a bot profile via getMe. It does not confirm that the destination chat is writable or that the current worker can reach Telegram.
+
+Run `node tests/probe-telegram.mjs` from the Automation service directory on the machine or container running the worker. The probe reports DNS answers, IPv4 TCP and HTTPS status without using any bot token or sending messages. An HTTP response, including a redirect or a 4xx, confirms DNS/TCP/TLS reachability for that probe. On Render Free, which has no shell, an operator can temporarily run `sh -c 'node tests/probe-telegram.mjs; exec npm start'` as the Automation Docker start command and read the result in Render logs. Restore the normal start command afterward.
+
+If the Render network cannot establish a connection to Telegram, use the existing standalone Automation worker on a trusted machine you already operate, where the probe succeeds. Configure it with the isolated cloud MongoDB, Redis queue and internal service settings, keep bot credentials server-side, and disable the Render embedded worker for that queue before switching. The worker connects directly to Telegram over TLS. No public relay is required. Use a separate local environment for local tasks. Scheduling depends on the worker host remaining online.
+
+Previously paused uncertain jobs still require manual reconciliation. Check the destination chat before replacing one with a newly approved task.
+
 ## Local rollback
 
 Identify the deployment commit and revert it on deployment/render-vercel. Rebuild the affected images with the original Compose command. Do not reset databases or remove volumes. The original working branches remain independently usable.
