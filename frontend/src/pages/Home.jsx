@@ -1,6 +1,6 @@
 import ServiceStatus from "../components/ServiceStatus";
 import { warmupEnabled } from "../features/warmService";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "../../utils/firebase";
 import api from "../../utils/axios";
@@ -43,6 +43,37 @@ function Home() {
   const [activeView, setActiveView] = useState(getInitialView);
   const [showBilling, setShowBilling] = useState(false);
 
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const mobile = window.matchMedia("(max-width: 1023px), (pointer: coarse)");
+    const styles = document.documentElement.style;
+    const reset = () => {
+      styles.removeProperty("--orq-viewport-height");
+      styles.removeProperty("--orq-viewport-top");
+    };
+    let frame;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!mobile.matches || Math.abs(viewport.scale - 1) > 0.01) return reset();
+        styles.setProperty("--orq-viewport-height", Math.floor(viewport.height) + "px");
+        styles.setProperty("--orq-viewport-top", Math.max(0, Math.floor(viewport.offsetTop)) + "px");
+      });
+    };
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      reset();
+    };
+  }, []);
+
   const handleLogin = async (token) => {
     try {
       const { data } = await api.post("/api/auth/login", { token });
@@ -59,7 +90,7 @@ function Home() {
   };
 
   return (
-    <div className="h-screen flex orq-ambient-bg text-[var(--orq-text)] overflow-hidden transition-colors duration-200">
+    <div className="orq-app flex orq-ambient-bg text-[var(--orq-text)] overflow-hidden transition-colors duration-200">
       <SideBar
         activeView={activeView}
         onSelectView={setActiveView}
@@ -71,7 +102,7 @@ function Home() {
         {warmupEnabled && userData && <ServiceStatus key={showBilling ? "billing" : activeView} feature={showBilling ? "billing" : ["automations", "connections", "scheduled"].includes(activeView) ? "automation" : activeView === "chats" ? "chat" : "session"} />}
 
         {activeView === "chats" && (
-          <div className="flex-1 flex min-h-0 overflow-hidden">
+          <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
             <ChatArea onNavigateView={setActiveView} />
             <Artifact />
           </div>
@@ -89,8 +120,8 @@ function Home() {
       <BillingDrawer open={showBilling} onClose={() => setShowBilling(false)} />
 
       {!userData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md p-4">
-          <div className="w-full max-w-[380px] orq-surface border rounded-2xl p-7 flex flex-col gap-6 relative">
+        <div className="orq-viewport-layer orq-dialog-overlay fixed inset-x-0 z-50 flex justify-center bg-black/60 backdrop-blur-md">
+          <div className="orq-dialog-panel w-full max-w-[380px] orq-surface border rounded-2xl p-7 flex flex-col gap-6 relative">
             <div className="absolute top-4 right-4">
               <ThemeToggle />
             </div>

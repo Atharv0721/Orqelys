@@ -57,9 +57,9 @@ function MessageList({ onNavigateView }) {
   }, [messages?.length, isLoading]);
 
   return (
-    <div className="flex-1 overflow-y-auto px-4 md:px-6 py-6 space-y-5 orq-scrollbar-none">
+    <div className="flex-1 min-h-0 overflow-y-auto px-4 md:px-6 py-4 lg:py-6 space-y-5 orq-scrollbar-none">
       {messages.length === 0 || !selectedConversation ? (
-        <div className="h-full max-w-3xl mx-auto flex flex-col items-center justify-center gap-7 text-center px-2">
+        <div className="min-h-full max-w-3xl mx-auto flex flex-col items-center justify-center gap-4 lg:gap-7 text-center px-2">
           <div className="flex flex-col items-center gap-3">
             <OrqelysLogo size={54} />
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight orq-gradient-text">
@@ -115,9 +115,9 @@ function MessageList({ onNavigateView }) {
           ))}
 
           {isLoading && <LoadingAnimation />}
+          <div ref={bottomRef} />
         </div>
       )}
-      <div ref={bottomRef} />
     </div>
   );
 }

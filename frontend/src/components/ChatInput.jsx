@@ -164,9 +164,9 @@ function ChatInput() {
   ];
 
   return (
-    <div className="w-full overflow-hidden px-3 md:px-6 pb-4 pt-2 bg-transparent">
-      <div className="max-w-4xl mx-auto flex flex-col gap-2.5 bg-[var(--orq-composer)] border border-[var(--orq-border)] rounded-2xl px-4 pt-3 pb-3 shadow-[var(--orq-card-shadow)] backdrop-blur-md">
-        <div className="flex gap-1.5 flex-wrap">
+    <div className="w-full shrink-0 px-3 md:px-6 pb-2 lg:pb-4 pt-2 bg-transparent">
+      <div className="max-w-4xl mx-auto flex flex-col gap-1.5 lg:gap-2.5 bg-[var(--orq-composer)] border border-[var(--orq-border)] rounded-2xl px-3 py-2 lg:px-4 lg:py-3 shadow-[var(--orq-card-shadow)] backdrop-blur-md">
+        <div className="flex gap-1.5 overflow-x-auto overscroll-x-contain pb-0.5 lg:pb-0 lg:flex-wrap lg:overflow-visible">
           {agents.map((agent) => {
             const isActive = selectedAgent === agent.label;
             const Icon = agent.icon;
@@ -193,21 +193,21 @@ function ChatInput() {
 
         {selectedFile && (
           <div className="my-1">
-            <div className="inline-flex items-center gap-2.5 rounded-xl border border-[var(--orq-border)] bg-[var(--orq-surface-muted)] px-3 py-2">
+            <div className="inline-flex max-w-full items-center gap-2.5 rounded-xl border border-[var(--orq-border)] bg-[var(--orq-surface-muted)] px-3 py-2">
               {selectedFile?.type === "application/pdf" ? (
-                <FileText size={16} className="text-red-400" />
+                <FileText size={16} className="shrink-0 text-red-400" />
               ) : (
                 selectedFile.type.startsWith("image/") && (
                   <img
                     src={URL.createObjectURL(selectedFile)}
                     alt="Attachment preview"
-                    className="h-9 w-9 rounded-lg object-cover"
+                    className="h-9 w-9 shrink-0 rounded-lg object-cover"
                   />
                 )
               )}
 
-              <div>
-                <p className="text-xs font-medium text-[var(--orq-text)]">
+              <div className="min-w-0">
+                <p className="truncate text-xs font-medium text-[var(--orq-text)]">
                   {selectedFile?.name}
                 </p>
                 <p className="text-[10px] text-[var(--orq-text-muted)]">
@@ -217,7 +217,7 @@ function ChatInput() {
               <button
                 type="button"
                 aria-label="Remove attachment"
-                className="ml-1 text-[var(--orq-text-muted)] hover:text-[var(--orq-text)] bg-transparent border-none cursor-pointer"
+                className="ml-1 shrink-0 text-[var(--orq-text-muted)] hover:text-[var(--orq-text)] bg-transparent border-none cursor-pointer"
                 onClick={() => {
                   setSelectedFile(null);
                   if (fileRef.current) fileRef.current.value = "";
@@ -239,7 +239,7 @@ function ChatInput() {
             }
           }}
           value={value}
-          className="w-full bg-transparent outline-none resize-none text-[14px] text-[var(--orq-text)] placeholder:text-[var(--orq-text-muted)] leading-relaxed orq-scrollbar-none disabled:opacity-50"
+          className="orq-composer-textarea w-full bg-transparent outline-none resize-none text-[14px] text-[var(--orq-text)] placeholder:text-[var(--orq-text-muted)] leading-relaxed orq-scrollbar-none disabled:opacity-50"
           rows={2}
         />
 
@@ -261,7 +261,7 @@ function ChatInput() {
             <button
               type="button"
               aria-label="Attach PDF or image"
-              className="flex items-center justify-center w-8 h-8 rounded-lg text-[var(--orq-text-muted)] hover:text-[var(--orq-text)] hover:bg-[var(--orq-surface-hover)] border border-transparent hover:border-[var(--orq-border-subtle)] transition-all duration-150 bg-transparent cursor-pointer"
+              className="flex items-center justify-center w-10 h-10 lg:w-8 lg:h-8 rounded-lg text-[var(--orq-text-muted)] hover:text-[var(--orq-text)] hover:bg-[var(--orq-surface-hover)] border border-transparent hover:border-[var(--orq-border-subtle)] transition-all duration-150 bg-transparent cursor-pointer"
               onClick={() => fileRef.current?.click()}
             >
               <Paperclip size={16} />
@@ -270,7 +270,7 @@ function ChatInput() {
               type="button"
               aria-label={listening ? "Stop voice input" : "Start voice input"}
               onClick={toggleMic}
-              className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-150 cursor-pointer border-none ${
+              className={`flex items-center justify-center w-10 h-10 lg:w-8 lg:h-8 rounded-lg transition-all duration-150 cursor-pointer border-none ${
                 listening
                   ? "bg-red-500 text-white"
                   : "bg-transparent text-[var(--orq-text-muted)] hover:text-[var(--orq-text)] hover:bg-[var(--orq-surface-hover)]"
@@ -285,7 +285,7 @@ function ChatInput() {
             aria-label="Send message"
             disabled={(!value.trim() && !selectedFile) || isLoading}
             onClick={handleSendMessage}
-            className={`flex items-center justify-center w-9 h-9 rounded-full border-none transition-all duration-150 ${
+            className={`flex items-center justify-center w-10 h-10 lg:w-9 lg:h-9 rounded-full border-none transition-all duration-150 ${
               (value.trim() || selectedFile) && !isLoading
                 ? "orq-gradient-btn cursor-pointer"
                 : "bg-[var(--orq-surface-muted)] text-[var(--orq-text-muted)] cursor-not-allowed"

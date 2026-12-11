@@ -146,7 +146,7 @@ function PanelContent({
         </div>
       )}
 
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 min-h-0 overflow-hidden">
         {tab === "preview" && canPreview ? (
           <motion.div
             initial={{ opacity: 0 }}
@@ -252,7 +252,7 @@ function Artifact() {
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
-        className="lg:hidden fixed bottom-24 right-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-xl orq-gradient-btn text-[12px] font-medium border-none cursor-pointer"
+        className="lg:hidden order-first self-end shrink-0 m-2 flex items-center gap-2 px-3.5 py-2 rounded-xl orq-gradient-btn text-[12px] font-medium border-none cursor-pointer"
       >
         <Code2 size={13} />
         View Code
@@ -275,7 +275,7 @@ function Artifact() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.25, ease: "easeInOut" }}
-              className="lg:hidden fixed inset-y-0 right-0 z-50 w-[88vw] max-w-[420px] border-l border-[var(--orq-border-subtle)] overflow-hidden"
+              className="orq-viewport-layer orq-artifact-panel lg:hidden fixed right-0 z-50 w-[88vw] max-w-[420px] border-l border-[var(--orq-border-subtle)] overflow-hidden"
             >
               <PanelContent {...panelProps} onClose={() => setMobileOpen(false)} />
             </motion.div>

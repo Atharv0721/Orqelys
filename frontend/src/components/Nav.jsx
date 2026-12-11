@@ -23,7 +23,7 @@ function Nav({ activeView = "chats" }) {
   const meta = VIEW_META[activeView];
 
   return (
-    <header className="h-14 flex items-center justify-between gap-3 px-4 pl-14 lg:pl-5 border-b border-[var(--orq-border-subtle)] bg-[var(--orq-bg)]/80 backdrop-blur-md shrink-0">
+    <header className="relative z-20 h-14 flex items-center justify-between gap-3 px-4 pl-14 lg:pl-5 border-b border-[var(--orq-border-subtle)] bg-[var(--orq-bg)]/80 backdrop-blur-md shrink-0">
       <div className="flex items-center gap-2.5 min-w-0">
         {activeView !== "chats" && meta ? (
           <>

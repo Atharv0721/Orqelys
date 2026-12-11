@@ -75,7 +75,7 @@ function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 max-w-[90vw] orq-surface border rounded-2xl shadow-2xl z-50 overflow-hidden">
+        <div className="orq-notifications absolute right-0 mt-2 w-80 max-w-[90vw] orq-surface border rounded-2xl shadow-2xl z-50 overflow-hidden">
           <div className="px-4 py-3 border-b border-[var(--orq-border-subtle)] flex items-center justify-between">
             <span className="text-xs font-semibold text-[var(--orq-text)]">
               Notifications & Reminders
@@ -84,7 +84,7 @@ function NotificationBell() {
               {unreadCount} unread
             </span>
           </div>
-          <div className="max-h-72 overflow-y-auto divide-y divide-[var(--orq-border-subtle)]">
+          <div className="orq-notifications-list overflow-y-auto divide-y divide-[var(--orq-border-subtle)]">
             {notifications.length === 0 ? (
               <div className="p-4 text-xs text-[var(--orq-text-muted)] text-center">
                 No notifications yet.

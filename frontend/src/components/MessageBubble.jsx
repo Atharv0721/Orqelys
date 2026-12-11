@@ -26,7 +26,7 @@ function MessageBubble({ role, content, images, toolExecutions, workflowRun }) {
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       <div
-        className={`w-fit max-w-[92vw] md:max-w-[78%] px-4 py-3 rounded-2xl break-words overflow-hidden leading-relaxed ${
+        className={`w-fit min-w-0 max-w-full md:max-w-[78%] px-4 py-3 rounded-2xl break-words overflow-hidden leading-relaxed ${
           isUser
             ? "orq-gradient-btn text-white rounded-tr-sm"
             : "bg-[var(--orq-surface)] border border-[var(--orq-border-subtle)] text-[var(--orq-text)] rounded-tl-sm shadow-[var(--orq-card-shadow)]"
@@ -213,11 +213,11 @@ function MessageBubble({ role, content, images, toolExecutions, workflowRun }) {
       </div>
 
       {lightBox && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6">
+        <div className="orq-viewport-layer orq-dialog-overlay fixed inset-x-0 z-50 bg-black/80 backdrop-blur-sm flex justify-center">
           <button
             type="button"
             aria-label="Close image preview"
-            className="absolute top-5 right-5 text-white/80 hover:text-white bg-white/10 rounded-full p-2 cursor-pointer border-none"
+            className="absolute top-[max(1.25rem,env(safe-area-inset-top))] right-[max(1.25rem,env(safe-area-inset-right))] text-white/80 hover:text-white bg-white/10 rounded-full p-2 cursor-pointer border-none"
             onClick={() => setLightBox(null)}
           >
             <X />
@@ -225,7 +225,7 @@ function MessageBubble({ role, content, images, toolExecutions, workflowRun }) {
           <img
             src={lightBox}
             alt="Full preview"
-            className="max-w-[90vw] max-h-[85vh] rounded-2xl border border-white/10 shadow-2xl object-contain"
+            className="m-auto max-w-full max-h-[85%] rounded-2xl border border-white/10 shadow-2xl object-contain"
           />
         </div>
       )}

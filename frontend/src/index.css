@@ -132,3 +132,120 @@ pre {
     scroll-behavior: auto !important;
   }
 }
+
+/* Keep the app and its fixed panels inside the browser's visible viewport. */
+:root {
+  --orq-viewport-default: 100vh;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --orq-viewport-default: 100dvh;
+  }
+}
+.orq-app,
+.orq-viewport-layer {
+  height: 100vh;
+  height: var(--orq-viewport-height, var(--orq-viewport-default));
+}
+
+.orq-app {
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+}
+
+.orq-viewport-layer {
+  top: var(--orq-viewport-top, 0px);
+  bottom: auto;
+}
+
+.orq-dialog-overlay {
+  align-items: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-bottom));
+  padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+}
+
+.orq-dialog-panel {
+  min-width: 0;
+  flex-shrink: 0;
+  margin-block: auto;
+}
+
+.orq-dialog-contained {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+}
+
+.orq-dialog-contained > :not(.orq-dialog-body) {
+  flex-shrink: 0;
+}
+
+.orq-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.orq-notifications-list {
+  max-height: min(18rem, calc(var(--orq-viewport-height, var(--orq-viewport-default)) - 7rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+}
+
+.orq-billing-panel {
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  padding-right: env(safe-area-inset-right);
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  .orq-app {
+    position: fixed;
+    inset-inline: 0;
+    top: var(--orq-viewport-top, 0px);
+  }
+}
+
+@media (max-width: 1023px) {
+  .orq-sidebar-panel {
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+  }
+
+  .orq-mobile-menu {
+    top: calc(var(--orq-viewport-top, 0px) + 0.75rem + env(safe-area-inset-top));
+    left: calc(0.75rem + env(safe-area-inset-left));
+  }
+
+  .orq-artifact-panel {
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .orq-composer-textarea {
+    max-height: clamp(1.5rem, calc(var(--orq-viewport-height, var(--orq-viewport-default)) - 12rem), 3rem);
+  }
+}
+
+@media (max-width: 639px) {
+  .orq-notifications {
+    right: -2.375rem;
+    max-width: calc(100vw - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right));
+  }
+}
+
+@media (pointer: coarse) {
+  .orq-composer-textarea,
+  .orq-dialog-overlay :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .orq-sidebar-panel {
+    height: 100%;
+  }
+}

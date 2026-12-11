@@ -241,7 +241,7 @@ function ConnectionsView() {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--orq-border-subtle)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--orq-border-subtle)]">
                     <button
                       type="button"
                       onClick={() =>
@@ -303,10 +303,10 @@ function ConnectionsView() {
       </div>
 
       {tokenModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+        <div className="orq-viewport-layer orq-dialog-overlay fixed inset-x-0 z-50 flex justify-center bg-black/65 backdrop-blur-sm">
           <form
             onSubmit={handleConnectToken}
-            className="w-full max-w-md orq-surface border rounded-2xl p-5 space-y-4"
+            className="orq-dialog-panel w-full max-w-md orq-surface border rounded-2xl p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-[var(--orq-text)]">
@@ -369,8 +369,8 @@ function ConnectionsView() {
       )}
 
       {setupInfo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg orq-surface border rounded-2xl p-5 space-y-3">
+        <div className="orq-viewport-layer orq-dialog-overlay fixed inset-x-0 z-50 flex justify-center bg-black/65 backdrop-blur-sm">
+          <div className="orq-dialog-panel w-full max-w-lg orq-surface border rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-[var(--orq-text)]">
                 {setupInfo.name} Configuration Guide
@@ -387,7 +387,7 @@ function ConnectionsView() {
               {setupInfo.instructions}
             </p>
             {setupInfo.envRequired.length > 0 && (
-              <div className="rounded-xl bg-[var(--orq-code-bg)] border border-[var(--orq-border)] p-3 text-xs font-mono text-[var(--orq-text)]">
+              <div className="rounded-xl bg-[var(--orq-code-bg)] border border-[var(--orq-border)] p-3 text-xs font-mono [overflow-wrap:anywhere] text-[var(--orq-text)]">
                 Required env vars: {setupInfo.envRequired.join(", ")}
               </div>
             )}

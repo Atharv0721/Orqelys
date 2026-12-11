@@ -574,8 +574,8 @@ function AutomationsDashboard({ onOpenBilling }) {
       />
 
       {selectedHistory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg orq-surface border rounded-2xl overflow-hidden">
+        <div className="orq-viewport-layer orq-dialog-overlay fixed inset-x-0 z-50 flex justify-center bg-black/65 backdrop-blur-sm">
+          <div className="orq-dialog-panel orq-dialog-contained w-full max-w-lg orq-surface border rounded-2xl overflow-hidden">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--orq-border-subtle)]">
               <h3 className="text-sm font-semibold text-[var(--orq-text)] truncate">
                 History: {selectedHistory.task?.title}
@@ -588,7 +588,7 @@ function AutomationsDashboard({ onOpenBilling }) {
                 <X size={16} />
               </button>
             </div>
-            <div className="p-5 max-h-[65vh] overflow-y-auto space-y-2.5 text-xs">
+            <div className="orq-dialog-body p-5 max-h-[65vh] space-y-2.5 text-xs">
               {downloadError && <p role="alert">{downloadError}</p>}
               {selectedHistory.items.length === 0 ? (
                 <p className="text-[var(--orq-text-muted)]">No runs recorded yet.</p>

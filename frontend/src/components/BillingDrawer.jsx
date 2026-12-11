@@ -58,9 +58,9 @@ function BillingDrawer({ open, onClose }) {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.25 }}
-            className="fixed right-0 top-0 z-50 h-screen w-[380px] max-w-[92vw] bg-[var(--orq-bg-elevated)] border-l border-[var(--orq-border)] shadow-2xl flex flex-col"
+            className="orq-viewport-layer orq-billing-panel fixed right-0 z-50 w-[380px] max-w-[92vw] bg-[var(--orq-bg-elevated)] border-l border-[var(--orq-border)] shadow-2xl flex flex-col"
           >
-            <div className="flex items-center justify-between p-5 border-b border-[var(--orq-border-subtle)]">
+            <div className="flex shrink-0 items-center justify-between p-5 border-b border-[var(--orq-border-subtle)]">
               <div className="flex items-center gap-2.5">
                 <OrqelysLogo size={26} />
                 <div>
@@ -82,6 +82,7 @@ function BillingDrawer({ open, onClose }) {
               </button>
             </div>
 
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
             <div className="p-5">
               <div className="rounded-xl orq-surface border p-4">
                 <div className="flex justify-between items-center">
@@ -121,7 +122,7 @@ function BillingDrawer({ open, onClose }) {
               </div>
             </div>
 
-            <div className="px-5 pb-5 flex-1 overflow-auto space-y-4">
+            <div className="px-5 pb-5 space-y-4">
               <div className="rounded-xl orq-surface border p-4">
                 <h3 className="text-[var(--orq-text)] font-semibold">
                   Starter Plan
@@ -158,6 +159,7 @@ function BillingDrawer({ open, onClose }) {
                   Upgrade to Pro
                 </button>
               </div>
+            </div>
             </div>
           </motion.div>
         </>

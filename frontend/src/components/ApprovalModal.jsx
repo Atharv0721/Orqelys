@@ -48,9 +48,9 @@ function ApprovalModal({ approval, onClose, onApprove, onReject }) {
       role="dialog"
       aria-modal="true"
       aria-label="Action approval preview"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
+      className="orq-viewport-layer orq-dialog-overlay fixed inset-x-0 z-50 flex justify-center bg-black/65 backdrop-blur-sm"
     >
-      <div className="w-full max-w-xl orq-surface border rounded-2xl overflow-hidden shadow-2xl">
+      <div className="orq-dialog-panel orq-dialog-contained w-full max-w-xl orq-surface border rounded-2xl overflow-hidden shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--orq-border-subtle)]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
@@ -75,7 +75,7 @@ function ApprovalModal({ approval, onClose, onApprove, onReject }) {
           </button>
         </div>
 
-        <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div className="p-5 space-y-4 max-h-[75vh] orq-dialog-body">
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div className="p-3 rounded-xl bg-[var(--orq-surface-muted)] border border-[var(--orq-border-subtle)]">
               <span className="text-[var(--orq-text-muted)] block">
@@ -135,7 +135,7 @@ function ApprovalModal({ approval, onClose, onApprove, onReject }) {
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 px-5 py-4 border-t border-[var(--orq-border-subtle)] bg-[var(--orq-surface-muted)]/50">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 px-5 py-4 border-t border-[var(--orq-border-subtle)] bg-[var(--orq-surface-muted)]/50">
           <button
             type="button"
             disabled={submitting}

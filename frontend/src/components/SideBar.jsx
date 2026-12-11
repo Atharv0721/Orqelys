@@ -57,9 +57,10 @@ function SideBar({ activeView, onSelectView, onOpenBilling }) {
     setMobileOpen(false);
   };
 
-  if (collapsed) {
-    return (
-      <aside className="hidden lg:flex flex-col items-center w-[64px] h-screen bg-[var(--orq-bg-elevated)] border-r border-[var(--orq-border-subtle)] py-4 gap-2 shrink-0">
+  return (
+    <>
+      {collapsed && (
+      <aside className="hidden lg:flex flex-col items-center w-[64px] h-full overflow-y-auto bg-[var(--orq-bg-elevated)] border-r border-[var(--orq-border-subtle)] py-4 gap-2 shrink-0">
         <button
           type="button"
           aria-label="Expand sidebar"
@@ -137,15 +138,11 @@ function SideBar({ activeView, onSelectView, onOpenBilling }) {
           )}
         </div>
       </aside>
-    );
-  }
-
-  return (
-    <>
+      )}
       <button
         type="button"
         aria-label="Open navigation menu"
-        className="lg:hidden fixed top-3 left-3 z-40 flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--orq-surface)] border border-[var(--orq-border-subtle)] text-[var(--orq-text-secondary)] hover:text-[var(--orq-text)] transition-colors duration-150 cursor-pointer"
+        className="orq-mobile-menu lg:hidden fixed z-40 flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--orq-surface)] border border-[var(--orq-border-subtle)] text-[var(--orq-text-secondary)] hover:text-[var(--orq-text)] transition-colors duration-150 cursor-pointer"
         onClick={() => setMobileOpen(true)}
       >
         <Menu size={15} />
@@ -159,12 +156,12 @@ function SideBar({ activeView, onSelectView, onOpenBilling }) {
       )}
 
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-[268px] h-screen shrink-0 bg-[var(--orq-bg-elevated)] border-r border-[var(--orq-border-subtle)] transition-transform duration-200 ${
+        className={`orq-viewport-layer orq-sidebar-panel fixed lg:static left-0 z-50 w-[268px] max-w-full lg:h-full shrink-0 bg-[var(--orq-bg-elevated)] border-r border-[var(--orq-border-subtle)] transition-transform duration-200 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        }`}
+        } ${collapsed ? "lg:hidden" : ""}`}
       >
         <div className="flex flex-col h-full">
-          <div className="flex items-center gap-2 px-4 py-3.5 border-b border-[var(--orq-border-subtle)]">
+          <div className="flex shrink-0 items-center gap-2 px-4 py-3.5 border-b border-[var(--orq-border-subtle)]">
             <div className="flex-1 min-w-0">
               <OrqelysWordmark size={28} />
             </div>
@@ -192,6 +189,7 @@ function SideBar({ activeView, onSelectView, onOpenBilling }) {
             </button>
           </div>
 
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain lg:overflow-visible">
           <div className="px-3.5 pt-3.5 pb-2">
             <button
               type="button"
@@ -239,7 +237,7 @@ function SideBar({ activeView, onSelectView, onOpenBilling }) {
             {conversations.length === 0 ? "No Recent Chats" : "Recents"}
           </div>
 
-          <div className="flex-1 overflow-y-auto px-2.5 pb-2 orq-scrollbar-none">
+          <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto px-2.5 pb-2 orq-scrollbar-none">
             {conversations?.map((conv, i) => {
               const isActive =
                 activeView === "chats" &&
@@ -281,8 +279,10 @@ function SideBar({ activeView, onSelectView, onOpenBilling }) {
             })}
           </div>
 
-          <div className="mx-2.5 h-px bg-[var(--orq-border-subtle)]" />
-          <div className="px-3 py-3">
+          </div>
+
+          <div className="mx-2.5 h-px shrink-0 bg-[var(--orq-border-subtle)]" />
+          <div className="shrink-0 px-3 py-3">
             {userData ? (
               <div className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 hover:bg-[var(--orq-surface-hover)] transition-colors duration-150">
                 <div className="relative shrink-0">
